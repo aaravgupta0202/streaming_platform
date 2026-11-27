@@ -1,19 +1,22 @@
 {
-  "name": "StreamVault",
+  "id": "streamvault-pwa",
+  "name": "StreamVault - Free Streaming & Live Sports",
   "short_name": "StreamVault",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "window-controls-overlay"],
   "orientation": "any",
-  "background_color": "#0b0b0f",
+  "background_color": "#060d06",
   "theme_color": "#007502",
-  "description": "Stream movies, TV shows, and live sports with Vidy and SportsBite integration.",
+  "description": "Stream movies, TV shows, and live sports with Vidy and SportsBite integration, auto progress caching, and zero ads.",
+  "categories": ["entertainment", "video", "multimedia"],
   "icons": [
     {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-192.png",
@@ -26,6 +29,28 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Sports",
+      "url": "./index.html#/live",
+      "description": "Watch live sports matches and streams"
+    },
+    {
+      "name": "Movies",
+      "url": "./index.html#/movies",
+      "description": "Browse trending and top rated movies"
+    },
+    {
+      "name": "TV Shows",
+      "url": "./index.html#/tv",
+      "description": "Browse popular series and TV shows"
+    },
+    {
+      "name": "My List",
+      "url": "./index.html#/saved",
+      "description": "Your saved titles"
     }
   ]
 }

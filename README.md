@@ -18,6 +18,7 @@
   - [Multi-Server Switching & Embed Mechanism](#multi-server-switching--embed-mechanism)
 - [Metadata Architecture (TMDB Integration)](#-metadata-architecture-tmdb-integration)
 - [Running the Platform Locally](#-running-the-platform-locally)
+- [Progressive Web App (PWA) Architecture](#-progressive-web-app-pwa-architecture)
 
 ---
 
@@ -241,6 +242,32 @@ StreamVault communicates directly with the high-reliability TMDB API (`https://a
 
 ---
 
+## 🗂️ Project Structure
+
+```
+streaming_platform/
+├── index.html        # Markup only: nav, layers (modal/search/player), mobile tab bar
+├── css/styles.css    # Design tokens + all components (accent colour is a CSS variable)
+├── js/app.js         # All logic: TMDB, router, views, player, sports, settings, PWA
+├── sw.js             # Service worker (network-first shell, stale-while-revalidate assets)
+├── manifest.json     # PWA manifest (shortcuts deep-link via #/live, #/movies, …)
+└── icon*.{svg,png}
+```
+
+**Highlights of the current UI**
+
+- Auto-rotating hero carousel (pauses on hover/focus, respects `prefers-reduced-motion`)
+- Hash routing (`#/home`, `#/movies`, `#/tv`, `#/live`, `#/saved`, `#/settings`) so Back/Forward and PWA shortcuts work
+- Mobile bottom tab bar, scroll-arrow rows, paginated Movies/TV grids, genre filters on every row
+- Accessible dialogs (focus trap, Esc to close, focus restore), keyboard-operable cards, visible focus rings
+- Live Sports: sport filters built from the day's real events, text filter, local kickoff times, 60s auto-refresh
+- Settings: accent colour picker (recolours the app *and* the Vidy player), autoplay toggles, export/import
+- Keyboard: `/` or `Ctrl/Cmd+K` search · `Esc` close · `Shift+←/→` previous/next episode in the player
+
+**Configuration** lives at the top of `js/app.js` (`CONFIG`). Replace `TMDB_KEY` with your own key before deploying publicly, since it is visible to every visitor.
+
+---
+
 ## 🚀 Running the Platform Locally
 
 Serve `streaming_platform/` with any static HTTP server:
@@ -258,28 +285,35 @@ Open `http://localhost:8080` in your browser.
 
 ---
 
-## 📱 Android App (Installable APK)
+## 📱 Progressive Web App (PWA) Architecture
 
-StreamVault is packaged as an installable standalone Android application (StreamVault.apk):
+StreamVault is a first-class, installable **Progressive Web App (PWA)** that runs with native app performance across Android, iOS, Windows, macOS, and Linux:
 
-- **Binary APK Location**: [StreamVault.apk](file:///c:/Users/aarav/Desktop/Work/streamfree/StreamVault.apk) (11.4 MB)
-- **Direct Download via Web**: Served directly from the local server at http://localhost:8080/StreamVault.apk or via the **Settings** tab.
-- **Compatibility**: Android 7.0 (Nougat, API 24) up to Android 15 / 16 (API 36).
-- **Architecture & Capabilities**:
-  - Fullscreen hardware-accelerated WebView with HTML5 video support and custom WebChromeClient.
-  - Native video fullscreen toggling.
-  - Bundled local assets (ile:///android_asset/index.html) for instant startup.
-  - Full Vidy streaming playback with brand color #007502 and progress caching.
-  - SportsBite live sports streaming with server switcher.
-  - Android Back button integration (OnBackPressedCallback) allowing natural in-app navigation and video exit.
+- **Web App Manifest (`manifest.json`)**: Configured with `standalone` display mode, maskable and vector icons, `#007502` theme color, `#060d06` background color, orientation control, and quick navigation shortcuts.
+- **Service Worker (`sw.js`)**: Employs a stale-while-revalidate caching strategy for the app shell (`index.html`, icons, manifest), providing near-instant launches and resilient offline capabilities while keeping live API embeds (Vidy, TMDB, SportsBite) completely real-time.
+- **One-Click Native Install Prompt**:
+  - Automatically captures the browser's `beforeinstallprompt` event.
+  - Displays a custom, non-intrusive floating install banner with a 1-click **Install** button.
+  - Clicking **Install** triggers the browser's native install sheet without requiring any external file downloads or sideloading permissions.
+  - Automatically detects when already running in standalone mode (`window.matchMedia('(display-mode: standalone)')`) to hide prompts.
+- **Settings View Integration**:
+  - Shows real-time installation status: `Install StreamVault (PWA)` or `✓ App Installed & Active`.
+  - Platform-adaptive guidance for Android, desktop Chrome/Edge, and iOS Safari.
 
-### How to Install on Android:
+### How to Install StreamVault:
 
-1. **Direct Download from Phone**:
-   - With your local server running, open http://<your-computer-ip>:8080 in your phone's browser.
-   - Go to **Settings** and tap **Download StreamVault.apk**, or visit http://<your-computer-ip>:8080/StreamVault.apk.
-   - Tap the downloaded file and select **Install** (allow *Install from Unknown Sources* if prompted).
-2. **Via USB / ADB**:
-   `ash
-   adb install StreamVault.apk
-   `
+#### 🤖 Android (Chrome / Edge / Samsung Internet):
+1. Open StreamVault in your mobile browser.
+2. Tap the floating **Install** button on the bottom prompt (or visit **Settings** → **Install StreamVault**).
+3. Confirm in the native dialog. StreamVault is added to your home screen and app drawer as an independent, fullscreen app.
+
+#### 🍏 iOS / iPadOS (Safari):
+1. Open StreamVault in Safari.
+2. Tap the **Share** button (`⎋`) in the bottom bar.
+3. Scroll down and tap **Add to Home Screen** (`⊞`).
+4. Tap **Add** in the top right corner.
+
+#### 💻 Windows / macOS / Linux (Chrome / Edge / Brave):
+1. Open `http://localhost:8080` (or your deployed URL).
+2. Click the **Install** icon in your browser address bar (`⊕` or desktop install icon), or tap **Install StreamVault** in Settings.
+3. StreamVault will launch in a dedicated desktop window without browser tabs or address bars.
